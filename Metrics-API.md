@@ -42,12 +42,19 @@ In `instrument.zig`, we store all implementations of instruments.
 They are all based on the same concept of recording contiguous measurements and keeping them in memory until a collection cycle happens.
 The purpose of `Instrument` is to dispatch the collection of data points across all instruments (using polymorphism) via the `getInstrumentsData` method.
 
+Each instrument implementation allows a generic representation of the metric's data points.
+For example, `Gauge(T)` allow defining data points for a u16, u32, u64 (and their signed versions) as well as f32 and f64 measurement.
+Practically, users of the API are allowed to build a `Gauge(u16)` that will record values between 0 and 2^16-1.
+This allows storing the data points in less memory, when the user knows they won't need bigger space for a given metric.
+
 ### Measurements
 
 In `measurements.zig` we define the structs to keep track of the raw data points and their metadata as recorded by instruments.
 
 `DataPoint(T)` is a generic type that holds the `value: T` of the data point being recorded as well as the metadata: timestamps, attributes (key/value pairs identifiers for a data point), and possibly more.
 The purpose of DataPoint is to be stored in instruments state between collection cycles, representing the values of the metrics _before_ they are normalized or aggregated.
+
+The OTLP protocol used to send data over the network restricts the concrete types for numbers to `i64` and `f64`, so these are preferred as conversion target when data points are extracted from instruments.
 
 The `Measurments` struct represents a collection of data points that are exported out of an instruments, which is in turn attached to a Meter.
 This type is used to move data from collection to exporting components in the SDK (`MetricReader`, `MetricExporter`).
