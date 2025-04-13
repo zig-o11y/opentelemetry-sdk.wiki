@@ -78,7 +78,7 @@ pub const ChaosExporter = struct {
 
 Then it would be usable as such:
 
-```
+```zig
 const ce = ChaosExporter.init();
 const me = try sdk.MetricExporter.new(allocator, &ce.exporter)
 defer me.shutdown()
